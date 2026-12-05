@@ -1,0 +1,158 @@
+<?xml version="1.0"?>
+<!--
+  4-DOF robotic arm + gripper (ROS 2 Assignment 1, updated for Lab 3 dimensions)
+  Chain: base_link -> joint1 -> L1 -> joint2 -> L2 -> joint3 -> L3 -> joint4 -> end_effector
+         end_effector -> joint5 -> gripper_finger ;  end_effector -> tool_tip (fixed, tip marker)
+  Zero pose = arm pointing straight up. Every link frame sits at its joint (bottom of the link),
+  so the geometry is shifted up by half its length.
+-->
+<robot name="arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== Dimensions from Lab 3, Figure 1 (metres) ===== -->
+  <xacro:property name="base_h" value="0.071"/>  <!-- base height from working plane -->
+  <xacro:property name="base_w" value="0.10"/>   <!-- base footprint (chosen) -->
+  <xacro:property name="l1_len" value="0.10"/>
+  <xacro:property name="l2_len" value="0.128"/>
+  <xacro:property name="l3_len" value="0.07"/>
+  <xacro:property name="ee_len" value="0.11"/>
+  <xacro:property name="link_r" value="0.015"/>  <!-- cylinder radius (chosen) -->
+
+  <!-- Gripper finger (chosen) -->
+  <xacro:property name="finger_len" value="0.04"/>
+
+  <!-- Masses (chosen, light servo arm) -->
+  <xacro:property name="base_m" value="0.50"/>
+  <xacro:property name="l1_m"   value="0.12"/>
+  <xacro:property name="l2_m"   value="0.10"/>
+  <xacro:property name="l3_m"   value="0.07"/>
+  <xacro:property name="ee_m"   value="0.04"/>
+  <xacro:property name="finger_m" value="0.01"/>
+
+  <!-- Servo range 0..180 deg  ->  -pi/2 .. +pi/2 rad -->
+  <xacro:property name="lim_lo" value="${-pi/2}"/>
+  <xacro:property name="lim_hi" value="${pi/2}"/>
+
+  <!-- ===== Materials ===== -->
+  <material name="grey">  <color rgba="0.4 0.4 0.4 1"/></material>
+  <material name="orange"><color rgba="1.0 0.5 0.1 1"/></material>
+  <material name="blue">  <color rgba="0.1 0.3 0.9 1"/></material>
+  <material name="black"> <color rgba="0.1 0.1 0.1 1"/></material>
+  <material name="red">   <color rgba="0.9 0.1 0.1 1"/></material>
+
+  <!-- ===== Macros ===== -->
+  <!-- Cylinder link standing along +Z, frame at its bottom -->
+  <xacro:macro name="cyl_link" params="name length radius mass material">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 ${length/2}" rpy="0 0 0"/>
+        <geometry><cylinder length="${length}" radius="${radius}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${length/2}" rpy="0 0 0"/>
+        <geometry><cylinder length="${length}" radius="${radius}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${length/2}" rpy="0 0 0"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass*(3*radius*radius + length*length)/12}" ixy="0" ixz="0"
+                 iyy="${mass*(3*radius*radius + length*length)/12}" iyz="0"
+                 izz="${mass*radius*radius/2}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <!-- Box link, frame at its bottom centre -->
+  <xacro:macro name="box_link" params="name x y z mass material">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 ${z/2}" rpy="0 0 0"/>
+        <geometry><box size="${x} ${y} ${z}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${z/2}" rpy="0 0 0"/>
+        <geometry><box size="${x} ${y} ${z}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${z/2}" rpy="0 0 0"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass*(y*y + z*z)/12}" ixy="0" ixz="0"
+                 iyy="${mass*(x*x + z*z)/12}" iyz="0"
+                 izz="${mass*(x*x + y*y)/12}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="rev_joint" params="name parent child z axis">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="0 0 ${z}" rpy="0 0 0"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lim_lo}" upper="${lim_hi}" effort="2.0" velocity="2.0"/>
+      <dynamics damping="0.1" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ===== Links ===== -->
+  <xacro:box_link name="base_link" x="${base_w}" y="${base_w}" z="${base_h}" mass="${base_m}" material="grey"/>
+  <xacro:cyl_link name="L1" length="${l1_len}" radius="${link_r}" mass="${l1_m}" material="orange"/>
+  <xacro:cyl_link name="L2" length="${l2_len}" radius="${link_r}" mass="${l2_m}" material="blue"/>
+  <xacro:cyl_link name="L3" length="${l3_len}" radius="${link_r}" mass="${l3_m}" material="orange"/>
+  <xacro:box_link name="end_effector" x="0.03" y="0.02" z="${ee_len}" mass="${ee_m}" material="black"/>
+  <!-- movable gripper finger, hinged on the +X side of the end effector -->
+  <xacro:box_link name="gripper_finger" x="0.008" y="0.02" z="${finger_len}" mass="${finger_m}" material="red"/>
+
+  <!-- tiny marker at the very tip of the end effector: the point FK/IK refer to -->
+  <link name="tool_tip">
+    <visual>
+      <geometry><sphere radius="0.003"/></geometry>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.003"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-9" ixy="0" ixz="0" iyy="1e-9" iyz="0" izz="1e-9"/>
+    </inertial>
+  </link>
+
+  <!-- ===== Joints ===== -->
+  <!-- joint1: base rotation (yaw) on top of the base -->
+  <xacro:rev_joint name="joint1" parent="base_link" child="L1" z="${base_h}" axis="0 0 1"/>
+  <!-- joint2: shoulder pitch at top of L1 -->
+  <xacro:rev_joint name="joint2" parent="L1" child="L2" z="${l1_len}" axis="0 1 0"/>
+  <!-- joint3: elbow pitch at top of L2 -->
+  <xacro:rev_joint name="joint3" parent="L2" child="L3" z="${l2_len}" axis="0 1 0"/>
+  <!-- joint4: wrist pitch at top of L3 -->
+  <xacro:rev_joint name="joint4" parent="L3" child="end_effector" z="${l3_len}" axis="0 1 0"/>
+
+  <!-- joint5: gripper. 0 rad = closed (finger flush with the end effector),
+       positive = finger swings outwards (open) -->
+  <joint name="joint5" type="revolute">
+    <parent link="end_effector"/>
+    <child link="gripper_finger"/>
+    <origin xyz="0.019 0 ${ee_len - finger_len}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="${lim_lo}" upper="${lim_hi}" effort="2.0" velocity="2.0"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <!-- tool tip: fixed frame at the end of the 11 cm end effector -->
+  <joint name="tool_tip_joint" type="fixed">
+    <parent link="end_effector"/>
+    <child link="tool_tip"/>
+    <origin xyz="0 0 ${ee_len}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ===== Simulation (only when a controllers file is passed, i.e. from arm_gazebo) ===== -->
+  <xacro:arg name="controllers_file" default=""/>
+  <xacro:property name="controllers_file" value="$(arg controllers_file)"/>
+  <xacro:if value="${controllers_file != ''}">
+    <xacro:include filename="$(find arm_description)/urdf/arm.ros2_control.xacro"/>
+    <xacro:arm_ros2_control controllers_file="${controllers_file}"/>
+  </xacro:if>
+
+</robot>

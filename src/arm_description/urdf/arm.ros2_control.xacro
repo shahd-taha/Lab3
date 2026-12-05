@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!-- ros2_control + Gazebo (gz sim) setup for the arm -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="arm_joint_if" params="name">
+    <joint name="${name}">
+      <command_interface name="position">
+        <param name="min">${-pi/2}</param>
+        <param name="max">${pi/2}</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="arm_ros2_control" params="controllers_file">
+
+    <!-- Bolt the base to the ground in Gazebo so the arm doesn't tip over -->
+    <link name="world"/>
+    <joint name="world_to_base" type="fixed">
+      <parent link="world"/>
+      <child link="base_link"/>
+    </joint>
+
+    <ros2_control name="GazeboSimSystem" type="system">
+      <hardware>
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </hardware>
+      <xacro:arm_joint_if name="joint1"/>
+      <xacro:arm_joint_if name="joint2"/>
+      <xacro:arm_joint_if name="joint3"/>
+      <xacro:arm_joint_if name="joint4"/>
+      <xacro:arm_joint_if name="joint5"/>   <!-- gripper (Lab 3) -->
+    </ros2_control>
+
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>${controllers_file}</parameters>
+      </plugin>
+    </gazebo>
+
+  </xacro:macro>
+</robot>

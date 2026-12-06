@@ -1,6 +1,6 @@
 # Lab 3 – Autonomous Pick and Place (ROS 2)
 
-Robotics course – Advanced ROS 2
+Robotics – Advanced ROS 2
 
 **Team**
 - Shahd Taha Awad Mohammed (9374)
@@ -160,8 +160,6 @@ The servo connections are:
 | D9 | `joint4` |
 | D10 | `joint5` (gripper) |
 
-The servos need an external 5–6 V power supply. We connected the power supply ground to the Arduino GND instead of powering all five servos directly from the Uno.
-
 To set up the Arduino:
 
 1. Open `arduino/arm_servo.ino` in the Arduino IDE.
@@ -212,7 +210,7 @@ python3 tests/test_kinematics.py
 
 It checks the FK results, compares FK with the DH calculation, and tests IK by checking whether the returned joint angles reach the requested position.
 
-### Simulation and trajectory check
+### Manual joint tests
 
 With Gazebo running (`ros2 launch arm_gazebo sim.launch.py`), run:
 

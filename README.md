@@ -211,3 +211,15 @@ python3 tests/test_kinematics.py
 ```
 
 It checks the FK results, compares FK with the DH calculation, and tests IK by checking whether the returned joint angles reach the requested position.
+
+### Simulation and trajectory check
+
+With Gazebo running (`ros2 launch arm_gazebo sim.launch.py`), run:
+
+```bash
+ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory \
+"{joint_names: [joint1,joint2,joint3,joint4], points: [{positions: [0.3,0.5,0.8,0.4], time_from_start: {sec: 3}}]}"
+
+# Gripper only (joint5)
+ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory \
+"{joint_names: [joint5], points: [{positions: [0.8], time_from_start: {sec: 1}}]}"

@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""Publish JointTrajectory messages to /arm_controller/joint_trajectory.
-
-Cycles through a list of demo poses, one pose every `period` seconds.
-Each message has one point the arm must reach within `move_time` seconds.
-
-Run:
-    ros2 run arm_control trajectory_publisher
-    ros2 run arm_control trajectory_publisher --ros-args -p period:=4.0 -p move_time:=2.0
-"""
 import math
-
 import rclpy
 from rclpy.node import Node
 from builtin_interfaces.msg import Duration

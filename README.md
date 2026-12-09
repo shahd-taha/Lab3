@@ -4,8 +4,8 @@ Robotics – Advanced ROS 2
 
 **Team**
 - Shahd Taha Awad Mohammed (9374)
-- Mariam Beshr
-- Nour Tamer
+- Mariam Beshr (9542)
+- Nour Tamer (9286)
 
 **Repositories:** [Lab 3](https://github.com/shahd-taha/Lab3) · [Lab 2](https://github.com/mariambeshrr/Lab2_ROS2)
 

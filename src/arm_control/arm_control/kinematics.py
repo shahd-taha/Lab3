@@ -1,22 +1,3 @@
-"""Forward / inverse kinematics for the 4-DOF arm (Lab 3 dimensions).
-
-Conventions (match the Lab 2 URDF: zero pose = arm pointing straight up)
-  joint1 : rotation about Z  (base yaw)
-  joint2 : pitch about +Y    (shoulder)
-  joint3 : pitch about +Y    (elbow)
-  joint4 : pitch about +Y    (wrist)
-A positive pitch tilts the link forward (towards +X of the arm plane).
-
-All lengths in metres. Frame: base_link, origin on the working plane under the base.
-Tip position is the END of the 11 cm end-effector.
-
-DH table (standard / distal convention)
-  i | theta_i     | d_i | a_i   | alpha_i
-  1 | q1          | H   | 0     | -90 deg      H = BASE_H + L1 = 0.171 m
-  2 | q2 - 90 deg | 0   | L2    | 0
-  3 | q3          | 0   | L3    | 0
-  4 | q4          | 0   | L_EE  | 0
-"""
 import math
 
 # ---- link dimensions (Lab 3, Figure 1) ----

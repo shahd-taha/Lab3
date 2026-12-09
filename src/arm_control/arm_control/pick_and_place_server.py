@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Autonomous pick-and-place action server  (/pick_and_place).
-
- status 0  move to pick pose   (IK -> /arm_controller/joint_trajectory, FK from /joint_states)
- status 1  close gripper
- status 2  move to drop pose
- status 3  open gripper
- result    success = True
-
-The gripper is joint5 inside the SAME trajectory message (a joint_trajectory_controller
-needs every configured joint in every message), so the existing topic, Gazebo controller
-and serial bridge keep working.
-"""
 import math
 import time
 

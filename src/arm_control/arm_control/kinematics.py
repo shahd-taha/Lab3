@@ -13,7 +13,6 @@ JOINT_LIMITS = [(-math.pi / 2, math.pi / 2)] * 4   # same as the URDF / servo ra
 
 
 def fk(q):
-    """q = [q1, q2, q3, q4] (rad) -> (x, y, z) of the tool tip."""
     q1, q2, q3, q4 = q
     a2 = q2
     a3 = q2 + q3
@@ -24,7 +23,6 @@ def fk(q):
 
 
 def fk_pitch(q):
-    """Absolute tool angle from vertical (180 deg = pointing straight down)."""
     return q[1] + q[2] + q[3]
 
 
@@ -33,14 +31,6 @@ def _within_limits(q, tol=1e-6):
 
 
 def ik(x, y, z, pitch=math.pi, search=True):
-    """Analytical IK.
-
-    Returns [q1, q2, q3, q4] (rad) or None if the point is unreachable.
-
-    pitch  : preferred tool direction measured from vertical (pi = pointing down).
-    search : if True, other tool pitches are tried (closest to `pitch` first)
-             when the preferred one is not reachable within the joint limits.
-    """
     rho = math.hypot(x, y)
     # Two ways to point the base at (x, y): face it (arm leans forward, r > 0) or face
     # the opposite direction (arm leans backwards, r < 0). Forward is tried first.
